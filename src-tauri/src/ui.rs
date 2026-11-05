@@ -198,7 +198,6 @@ fn raise_pet(win: &WebviewWindow) {
 pub fn spawn_hit_test(app: AppHandle) {
     let _ = std::thread::Builder::new().name("hit-test".into()).spawn(move || {
         let mut interactive: Option<bool> = None;
-        let mut tick = 0u32;
         loop {
             std::thread::sleep(Duration::from_millis(30));
             let Some(win) = app.get_webview_window(PET) else { continue };
@@ -206,10 +205,7 @@ pub fn spawn_hit_test(app: AppHandle) {
                 interactive = None; // re-decide when it comes back
                 continue;
             }
-            tick = tick.wrapping_add(1);
-            if tick % 5 == 0 {
-                raise_pet(&win); // ~every 150 ms
-            }
+            raise_pet(&win); // every 30 ms: a taskbar thumbnail that pops up is covered again within one tick
             let hit = app.state::<HitState>();
             let want = if hit.dragging.load(std::sync::atomic::Ordering::SeqCst) {
                 true
