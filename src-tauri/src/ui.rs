@@ -101,9 +101,43 @@ pub fn create_pet(app: &AppHandle) -> tauri::Result<()> {
         .build()?;
     // Transparent pixels must not swallow clicks meant for windows below; the hit-test thread turns clicks on
     // while the cursor is over the character, bubble or panel.
-    win.set_ignore_cursor_events(true)?;
+    if let Err(e) = set_click_through(&win, true) {
+        warn!("cannot make the pet click-through: {e}");
+    }
     info!("pet window created at {:.0},{:.0}", pos.0, pos.1);
     Ok(())
+}
+
+/// Click-through on/off for the pet window.
+///
+/// Not `set_ignore_cursor_events`: tao implements it by adding `WS_EX_LAYERED | WS_EX_TRANSPARENT` and, when turned
+/// off, *removing* `WS_EX_LAYERED`. A layered window whose attributes were never set is not drawn at all (the pet was
+/// invisible at start-up, then vanished again as soon as the pointer reached it). So the window is kept layered for good,
+/// with `SetLayeredWindowAttributes(alpha 255)` so it is drawn normally, and only `WS_EX_TRANSPARENT` is toggled.
+#[cfg(windows)]
+fn set_click_through(win: &WebviewWindow, on: bool) -> Result<(), String> {
+    use windows::Win32::Foundation::{COLORREF, HWND};
+    use windows::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, SetLayeredWindowAttributes, SetWindowLongPtrW, GWL_EXSTYLE, LWA_ALPHA, WS_EX_LAYERED, WS_EX_TRANSPARENT};
+    let hwnd = HWND(win.hwnd().map_err(|e| e.to_string())?.0 as _);
+    unsafe {
+        let current = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
+        let mut wanted = current | WS_EX_LAYERED.0;
+        if on {
+            wanted |= WS_EX_TRANSPARENT.0;
+        } else {
+            wanted &= !WS_EX_TRANSPARENT.0;
+        }
+        if wanted != current {
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, wanted as isize);
+        }
+        // Idempotent; makes sure a layered window is actually painted.
+        SetLayeredWindowAttributes(hwnd, COLORREF(0), 255, LWA_ALPHA).map_err(|e| e.to_string())
+    }
+}
+
+#[cfg(not(windows))]
+fn set_click_through(win: &WebviewWindow, on: bool) -> Result<(), String> {
+    win.set_ignore_cursor_events(on).map_err(|e| e.to_string())
 }
 
 /// Shows the pet without taking keyboard focus from whatever the user is typing in.
@@ -166,12 +200,12 @@ pub fn spawn_hit_test(app: AppHandle) {
                 }
             };
             if interactive != Some(want) {
-                match win.set_ignore_cursor_events(!want) {
+                match set_click_through(&win, !want) {
                     Ok(()) => {
                         debug!("pet interactive: {want}");
                         interactive = Some(want);
                     }
-                    Err(e) => warn!("set_ignore_cursor_events failed: {e}"),
+                    Err(e) => warn!("click-through switch failed: {e}"),
                 }
             }
         }
@@ -272,8 +306,11 @@ pub fn create_tray(app: &AppHandle) -> tauri::Result<()> {
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_tray_icon_event(|tray, event| {
-            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
-                toggle_pet(tray.app_handle());
+            match event {
+                TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } => toggle_pet(tray.app_handle()),
+                // A double click is two single clicks (hide, show) plus this: make sure the pet ends up visible.
+                TrayIconEvent::DoubleClick { button: MouseButton::Left, .. } => show_pet(tray.app_handle()),
+                _ => {}
             }
         })
         .build(app)?;
