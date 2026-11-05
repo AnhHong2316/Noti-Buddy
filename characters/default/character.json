@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "default",
+  "name": "Buddy (mặc định)",
+  "scale": 0.5,
+  "states": {
+    "idle": {
+      "file": "idle.svg",
+      "kind": "animated",
+      "motion": "none"
+    },
+    "working": {
+      "file": "working.svg",
+      "kind": "animated",
+      "motion": "none"
+    },
+    "waiting": {
+      "file": "waiting.svg",
+      "kind": "animated",
+      "motion": "none"
+    },
+    "done": {
+      "file": "done.svg",
+      "kind": "animated",
+      "motion": "none"
+    },
+    "error": {
+      "file": "error.svg",
+      "kind": "animated",
+      "motion": "none"
+    }
+  }
+}

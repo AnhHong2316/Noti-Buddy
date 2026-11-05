@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+ <g>
+  <animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3s" repeatCount="indefinite"/>
+  <ellipse cx="100" cy="186" rx="52" ry="8" fill="#000" opacity=".15"/>
+  <path d="M40 120 Q40 50 100 50 Q160 50 160 120 L160 160 Q160 178 142 178 L58 178 Q40 178 40 160 Z" fill="#d97757"/>
+  <path d="M58 70 Q75 56 98 55" stroke="#f2a988" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <rect x="52" y="168" width="22" height="14" rx="6" fill="#b85c3f"/>
+  <rect x="126" y="168" width="22" height="14" rx="6" fill="#b85c3f"/>
+  <circle cx="68" cy="128" r="8" fill="#f5a3a3" opacity=".7"/>
+  <circle cx="132" cy="128" r="8" fill="#f5a3a3" opacity=".7"/>
+  <g fill="#2b2118">
+   <ellipse cx="80" cy="110" rx="7" ry="9"><animate attributeName="ry" values="9;9;1;9;9" keyTimes="0;.9;.94;.98;1" dur="4s" repeatCount="indefinite"/></ellipse>
+   <ellipse cx="120" cy="110" rx="7" ry="9"><animate attributeName="ry" values="9;9;1;9;9" keyTimes="0;.9;.94;.98;1" dur="4s" repeatCount="indefinite"/></ellipse>
+  </g>
+  <path d="M92 134 Q100 140 108 134" stroke="#2b2118" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+ </g>
+</svg>

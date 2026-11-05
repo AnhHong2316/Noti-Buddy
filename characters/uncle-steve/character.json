@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "uncle-steve",
+  "name": "Uncle Steve",
+  "author": "",
+  "scale": 0.75,
+  "states": {
+    "idle": {
+      "file": "idle.webm",
+      "kind": "video"
+    },
+    "working": {
+      "file": "working.webm",
+      "kind": "video"
+    },
+    "waiting": {
+      "file": "waiting.webm",
+      "kind": "video"
+    },
+    "done": {
+      "file": "done.webm",
+      "kind": "video"
+    },
+    "error": {
+      "file": "error.webm",
+      "kind": "video"
+    }
+  },
+  "unlock": {
+    "sessions": 10
+  }
+}

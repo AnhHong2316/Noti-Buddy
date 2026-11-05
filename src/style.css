@@ -1,0 +1,121 @@
+:root {
+  --ink: #2b2118;
+  --paper: #fffaf3;
+  --line: #ead9c4;
+  --muted: #8a7a68;
+  --working: #e0a526;
+  --waiting: #d9483b;
+  --done: #3f9d5b;
+  --idle: #b9ad9e;
+  --error: #a8322a;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font: 12px/1.35 "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  user-select: none;
+}
+#stage {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 6px 8px 4px;
+  gap: 6px;
+}
+/* Character and bubble keep their size; when the window is too short (a tall bubble with several sessions) the
+   session panel is the one that shrinks and scrolls, instead of the top of the stack being cut off (V1 bug 2). */
+#char, #bubble { flex: none; }
+#panel { flex: 0 1 auto; min-height: 0; }
+#sessions { flex: 1 1 auto; min-height: 0; }
+#char {
+  position: relative;
+  /* No clipping: the stage is the visible area of all frames, anything outside is transparent. */
+  overflow: visible;
+  width: 150px; height: 190px;
+  cursor: grab;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.25));
+  transform-origin: 50% 100%;
+}
+#char.dragging { cursor: grabbing; }
+#char > img, #char > video { position: absolute; pointer-events: none; }
+#bubble {
+  position: relative;
+  max-width: 250px;
+  padding: 6px 10px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.18);
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+#bubble::after {
+  content: ""; position: absolute; left: calc(50% + var(--tail, 0px)); bottom: -7px;
+  width: 12px; height: 12px; margin-left: -6px;
+  background: var(--paper);
+  border-right: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line);
+  transform: rotate(45deg);
+}
+/* Character raised against the top edge: it comes first, the bubble (tail up) and panel below it. */
+#stage.below { justify-content: flex-start; }
+#stage.below #char { order: -1; }
+#stage.below #panel { order: 1; }
+#stage.below #bubble::after { bottom: auto; top: -7px; transform: rotate(225deg); }
+#bubble.waiting { border-color: var(--waiting); }
+#bubble.waiting::after { border-color: var(--waiting); }
+#bubble.error { border-color: var(--error); }
+#bubble.error::after { border-color: var(--error); }
+/* One line per active session; the state shows as a coloured mark before it. */
+#bubble .line { display: flex; justify-content: center; gap: .3em; white-space: nowrap; }
+#bubble .line > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#bubble .line .nm { flex: 0 1 auto; min-width: 4em; }
+#bubble .line .st { flex: 0 0 auto; max-width: 60%; }
+#bubble .line + .line { margin-top: 1px; font-weight: 500; }
+#bubble .line.error { color: var(--error); }
+#bubble .more { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+#bubble .msg { display: block; font-weight: 400; color: var(--muted); font-size: 11px; margin-top: 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#panel {
+  width: 100%;
+  max-height: 170px;
+  display: flex; flex-direction: column;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2);
+  overflow: hidden;
+}
+#panel[hidden], #bubble[hidden] { display: none; }
+.panel-head {
+  display: flex; justify-content: space-between;
+  padding: 6px 10px; font-weight: 700;
+  border-bottom: 1px solid var(--line);
+}
+#count { color: var(--muted); font-weight: 400; }
+#sessions { list-style: none; margin: 0; padding: 2px 0; overflow-y: auto; }
+#sessions li {
+  display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center;
+  padding: 5px 10px;
+}
+#sessions li { cursor: pointer; }
+#sessions li:hover { background: #f6ebdc; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--idle); }
+.dot.working { background: var(--working); animation: pulse 1s ease-in-out infinite; }
+.dot.waiting { background: var(--waiting); }
+.dot.done { background: var(--done); }
+.dot.error { background: var(--error); }
+@keyframes pulse { 50% { opacity: .35; } }
+.label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label .head { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label .ttl { color: var(--muted); }
+.label .sub { display: block; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label .sub small { color: var(--ink); font-size: 11px; }
+.label small { color: var(--muted); }
+.age { color: var(--muted); font-size: 11px; }
+#empty { padding: 8px 10px; color: var(--muted); }
+#panel-note { padding: 5px 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+#panel-note[hidden] { display: none; }

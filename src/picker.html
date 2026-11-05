@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src http://buddy-asset.localhost blob: data:; media-src http://buddy-asset.localhost blob:; connect-src ipc: http://ipc.localhost http://buddy-asset.localhost" />
+  <title>Chọn nhân vật — Claude Buddy</title>
+  <link rel="stylesheet" href="motion.css" />
+  <link rel="stylesheet" href="picker.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand">
+        <span class="paw" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div>
+          <h1>Chọn nhân vật <i class="spark k0" aria-hidden="true"></i></h1>
+          <p class="tagline">Chọn một người bạn nhỏ đồng hành cùng bạn mỗi phiên code ♡</p>
+        </div>
+      </div>
+      <div class="using"><span class="mini" id="using-thumb"></span><span>Đang dùng: <b id="using-name"></b></span></div>
+    </header>
+
+    <section class="hero-band">
+      <div class="deco" aria-hidden="true">
+        <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
+        <i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i>
+        <i class="spark k1"></i><i class="spark k2"></i><i class="spark k3"></i><i class="spark k4"></i>
+      </div>
+      <div class="stage" id="stage">
+        <div class="halo" aria-hidden="true"></div>
+        <div class="floor" aria-hidden="true"></div>
+        <div class="pv motion" id="pv">
+          <div class="state-badge" id="pv-badge" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+        </div>
+        <div class="stage-empty" id="stage-empty" hidden>Không tải được media</div>
+      </div>
+      <div class="info" id="info">
+        <span class="pill" id="i-inuse" hidden>Đang dùng</span>
+        <h2><span id="i-name"></span> <i class="flower" aria-hidden="true"></i></h2>
+        <p class="desc" id="i-desc"></p>
+        <p class="meta">Tác giả: <span id="i-author"></span> · <span id="i-source"></span> · scale <span id="i-scale"></span></p>
+        <ul class="state-list" id="i-states"></ul>
+        <div class="xp-box" id="i-xp" hidden>
+          <div class="meta" id="i-xp-text"></div>
+          <div class="xp lock"><i id="i-xp-bar"></i></div>
+        </div>
+        <div class="actions">
+          <button class="btn use" id="use">Dùng nhân vật</button>
+          <button class="btn edit" id="edit">Sửa nhân vật</button>
+          <button class="btn folder" id="open-folder">Mở thư mục</button>
+          <button class="btn danger" id="remove" hidden>Xoá nhân vật</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="collection">
+      <div class="bar">
+        <div class="tabs" role="tablist" aria-label="Trạng thái xem thử">
+          <button role="tab" data-state="idle" aria-selected="true">Rảnh</button>
+          <button role="tab" data-state="working" aria-selected="false">Đang chạy</button>
+          <button role="tab" data-state="waiting" aria-selected="false">Cần bạn</button>
+          <button role="tab" data-state="done" aria-selected="false">Đã xong</button>
+          <button role="tab" data-state="error" aria-selected="false">Lỗi</button>
+        </div>
+        <div class="chips" role="radiogroup" aria-label="Sắp xếp">
+          <span class="lbl">Sắp xếp:</span>
+          <button role="radio" data-sort="default" aria-checked="true">Mặc định</button>
+          <button role="radio" data-sort="name" aria-checked="false">Tên</button>
+        </div>
+      </div>
+      <p class="count">Đã mở <b id="count"></b> · <b id="sessions-done"></b> phiên đã xong</p>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <dialog id="add-dlg" aria-labelledby="add-title">
+    <div class="dlg">
+      <div class="dlg-head">
+        <h2 id="add-title">Thêm nhân vật</h2>
+        <button type="button" class="x" id="add-close" aria-label="Đóng">×</button>
+      </div>
+      <p class="note" id="edit-note" hidden></p>
+      <div class="row">
+        <label class="f">Tên<input type="text" id="dn" maxlength="60" placeholder="Ví dụ: Mèo Mướp" /></label>
+        <label class="f">Scale <b id="dsv">1</b><input id="ds" type="range" min="0.5" max="1.5" step="0.05" value="1" /></label>
+      </div>
+      <label class="f inline">Mở khoá sau
+        <input type="number" id="du" min="0" max="100000" step="1" value="0" />
+        <span>phiên đã xong <span class="muted">(0 = luôn mở)</span></span>
+      </label>
+      <label class="drop" id="drop">
+        Thả nhiều file vào đây, app tự đoán trạng thái theo tên file (idle, work, wait, done, error)
+        <span class="muted">hoặc bấm để chọn file</span>
+        <input type="file" id="dm" multiple accept=".webm,.mp4,.png,.apng,.gif,.webp,.svg,.jpg,.jpeg" hidden />
+      </label>
+      <div class="slots" id="slots"></div>
+      <div id="warns"></div>
+      <details class="adv json-wrap">
+        <summary>character.json sẽ được ghi như sau</summary>
+        <pre class="json" id="dj"></pre>
+      </details>
+      <p class="err" id="derr" role="alert" hidden></p>
+      <div class="dlg-foot">
+        <button type="button" class="link" id="import-dir">Nhập thư mục nhân vật có sẵn…</button>
+        <button type="button" class="cta" id="save">Lưu nhân vật</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+
+  <script src="tauri-shim.js"></script>
+  <script src="picker.js"></script>
+  <script src="add-dialog.js"></script>
+</body>
+</html>

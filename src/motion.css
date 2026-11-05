@@ -1,0 +1,66 @@
+/* Per-state motion (character.json "motion"), shared by the buddy window and the picker preview. */
+.motion[data-motion="bob"] { animation: bob .7s ease-in-out infinite; }
+.motion[data-motion="hop"] { animation: hop 1.6s ease-out infinite; }
+.motion[data-motion="nudge"] { animation: nudge 1.6s ease-in-out infinite; }
+.motion[data-motion="type"] { animation: type 1.4s linear infinite; }
+.motion[data-motion="look"] { animation: look 4s ease-in-out infinite; }
+/* Typing: quick little key-press jolts in bursts, with a short pause to "read the screen". */
+@keyframes type {
+  0%, 12%, 24%, 36%, 48%, 60%, 100% { transform: translateY(0) rotate(0); }
+  6%  { transform: translateY(2px) rotate(-.6deg); }
+  18% { transform: translateY(1px) rotate(.5deg); }
+  30% { transform: translateY(2px) rotate(-.4deg); }
+  42% { transform: translateY(1px) rotate(.6deg); }
+  54% { transform: translateY(2px) rotate(-.5deg); }
+}
+/* Looking around: gentle bounce while turning to one side, pausing, then the other. */
+@keyframes look {
+  0%, 100% { transform: perspective(600px) rotateY(0) translateY(0); }
+  8%  { transform: perspective(600px) rotateY(0) translateY(-4px); }
+  16%, 36% { transform: perspective(600px) rotateY(-22deg) translateY(0); }
+  26% { transform: perspective(600px) rotateY(-22deg) translateY(-3px); }
+  50% { transform: perspective(600px) rotateY(0) translateY(-4px); }
+  60%, 80% { transform: perspective(600px) rotateY(22deg) translateY(0); }
+  70% { transform: perspective(600px) rotateY(22deg) translateY(-3px); }
+  92% { transform: perspective(600px) rotateY(0) translateY(-4px); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-6px) scale(.98, 1.02); }
+}
+@keyframes hop {
+  0%, 40%, 100% { transform: translateY(0) scale(1, 1); }
+  8% { transform: translateY(0) scale(1.06, .94); }
+  20% { transform: translateY(-18px) scale(.97, 1.03); }
+  32% { transform: translateY(0) scale(1.04, .96); }
+}
+@keyframes nudge {
+  0%, 70%, 100% { transform: rotate(0); }
+  75% { transform: rotate(-5deg); } 85% { transform: rotate(5deg); } 95% { transform: rotate(-2deg); }
+}
+
+/* Badge for a state that has no media of its own (it shows idle): ! waiting, ✓ done, … working. */
+.state-badge {
+  position: absolute; top: 4px; right: 4px; z-index: 1;
+  min-width: 22px; height: 22px; padding: 0 5px;
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  border-radius: 11px; border: 2px solid var(--paper);
+  color: #fff; font: 800 13px/1 "Segoe UI", system-ui, sans-serif;
+  pointer-events: none;
+}
+.state-badge[hidden] { display: none; }
+.state-badge i { display: none; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+.state-badge[data-state="waiting"] { background: var(--waiting); }
+.state-badge[data-state="waiting"]::before { content: "!"; }
+.state-badge[data-state="done"] { background: var(--done); }
+.state-badge[data-state="done"]::before { content: "✓"; }
+.state-badge[data-state="error"] { background: #a8322a; }
+.state-badge[data-state="error"]::before { content: "✗"; }
+.state-badge[data-state="working"] { background: var(--working); }
+.state-badge[data-state="working"] i { display: block; animation: blink 1.2s ease-in-out infinite; }
+.state-badge[data-state="working"] i:nth-child(2) { animation-delay: .2s; }
+.state-badge[data-state="working"] i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .state-badge[data-state="working"] i { animation: none; opacity: 1; }
+}

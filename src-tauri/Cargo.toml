@@ -1,0 +1,50 @@
+[package]
+name = "claude-buddy"
+version = "2.0.0"
+description = "Desktop companion that shows Claude Code session status"
+edition = "2021"
+default-run = "claude-buddy"
+
+[lib]
+name = "claude_buddy_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "claude-buddy"
+path = "src/main.rs"
+required-features = ["app"]
+
+[features]
+# "app" = the Tauri layer (windows, tray, commands). Without it only the plain logic builds, which is all `cargo test` needs.
+default = ["app"]
+app = ["dep:tauri", "dep:tauri-build", "dep:tauri-plugin-single-instance", "dep:tauri-plugin-dialog", "dep:tauri-plugin-notification"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [], optional = true }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"], optional = true }
+tauri-plugin-single-instance = { version = "2", optional = true }
+tauri-plugin-dialog = { version = "2", optional = true }
+tauri-plugin-notification = { version = "2", optional = true }
+serde = { version = "1", features = ["derive"] }
+# preserve_order: settings.json / character.json keep the key order they had.
+serde_json = { version = "1.0.130", features = ["preserve_order"] }
+# Plain blocking HTTP server on std threads: no async runtime of our own.
+tiny_http = "0.12"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+unicode-normalization = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+ <g>
+  <ellipse cx="100" cy="186" rx="52" ry="8" fill="#000" opacity=".15"/>
+  <path d="M40 120 Q40 50 100 50 Q160 50 160 120 L160 160 Q160 178 142 178 L58 178 Q40 178 40 160 Z" fill="#d97757"/>
+  <path d="M58 70 Q75 56 98 55" stroke="#f2a988" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <rect x="52" y="168" width="22" height="14" rx="6" fill="#b85c3f"/>
+  <rect x="126" y="168" width="22" height="14" rx="6" fill="#b85c3f"/>
+  <circle cx="68" cy="128" r="8" fill="#f5a3a3" opacity=".7"/>
+  <circle cx="132" cy="128" r="8" fill="#f5a3a3" opacity=".7"/>
+  <g fill="#2b2118">
+   <circle cx="80" cy="108" r="10"/><circle cx="120" cy="108" r="10"/>
+  </g>
+  <g fill="#fff"><circle cx="84" cy="104" r="3.5"/><circle cx="124" cy="104" r="3.5"/></g>
+  <ellipse cx="100" cy="138" rx="6" ry="7" fill="#2b2118"/>
+ </g>
+ <g>
+  <animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur=".8s" repeatCount="indefinite"/>
+  <circle cx="160" cy="34" r="22" fill="#d9483b"/>
+  <rect x="156" y="20" width="8" height="18" rx="4" fill="#fff"/>
+  <circle cx="160" cy="46" r="4.5" fill="#fff"/>
+ </g>
+</svg>

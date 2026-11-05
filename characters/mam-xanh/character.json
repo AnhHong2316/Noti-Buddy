@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "mam-xanh",
+  "name": "Hope",
+  "author": "Claude Buddy",
+  "description": "Mỗi phiên xong là một giọt nước, mầm lớn dần theo bạn.",
+  "scale": 0.5,
+  "states": {
+    "idle": {
+      "file": "idle.svg",
+      "kind": "animated",
+      "motion": "none"
+    },
+    "working": {
+      "file": "working.svg",
+      "kind": "animated",
+      "motion": "none"
+    },
+    "waiting": {
+      "file": "waiting.svg",
+      "kind": "animated",
+      "motion": "none"
+    },
+    "done": {
+      "file": "done.svg",
+      "kind": "animated",
+      "motion": "none"
+    },
+    "error": {
+      "file": "error.svg",
+      "kind": "animated",
+      "motion": "none"
+    }
+  },
+  "unlock": {
+    "sessions": 1
+  }
+}

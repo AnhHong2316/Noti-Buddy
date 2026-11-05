@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src http://buddy-asset.localhost data:; media-src http://buddy-asset.localhost; connect-src ipc: http://ipc.localhost http://buddy-asset.localhost" />
+  <title>Claude Buddy</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="motion.css" />
+</head>
+<body>
+  <div id="stage">
+    <div id="panel" class="hit" hidden>
+      <div class="panel-head">
+        <span>Phiên Claude</span>
+        <span id="count"></span>
+      </div>
+      <ul id="sessions"></ul>
+      <div id="empty">Chưa có phiên nào</div>
+      <div id="panel-note" hidden></div>
+    </div>
+    <div id="bubble" class="hit" hidden></div>
+    <div id="char" class="hit motion">
+      <!-- State media (img/video) is inserted before the badge by renderer.js. -->
+      <div id="badge" class="state-badge" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+    </div>
+  </div>
+  <script src="tauri-shim.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
