@@ -25,8 +25,7 @@ pub const TRAY_ID: &str = "main";
 
 /// Every window of the app must use the same WebView2 arguments: they share one browser process, and a
 /// mismatch makes the second window fail to start. Fewer background features = less memory.
-const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter \
---disable-background-networking --disable-component-update --disable-sync --no-first-run --disable-extensions";
+const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,IsolateOrigins,site-per-process --enable-low-end-device-mode --disable-background-networking --disable-component-update --disable-sync --no-first-run --disable-extensions";
 
 // ---- monitors ----
 

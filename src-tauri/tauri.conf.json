@@ -22,7 +22,7 @@
       "../hook/buddy-hook.js": "hook/buddy-hook.js",
       "../hook/session-start.ps1": "hook/session-start.ps1",
       "../hook/focus-window.ps1": "hook/focus-window.ps1",
-      "../characters/**/*": "characters/"
+      "../characters": "characters"
     },
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper" },

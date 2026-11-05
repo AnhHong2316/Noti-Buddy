@@ -356,6 +356,23 @@ async function showMedia(m) {
   const next = elements.get(m.url);
   if (!next) return;
   shownUrl = m.url;
+  if (!next.el) {
+    // Released to save memory: decode it again. The old picture stays on screen until this one can render.
+    const el = makeEl(next.type, m.url);
+    try {
+      await ready(el, next.type);
+    } catch {
+      release(el);
+      if (shownUrl === m.url) shownUrl = "";
+      return;
+    }
+    if (shownUrl !== m.url || elements.get(m.url) !== next) {
+      release(el); // state changed while waiting
+      return;
+    }
+    next.el = el;
+    charEl.insertBefore(el, badgeEl);
+  }
   if (next.type === "video") {
     next.el.play().catch(() => {});
     if (next.el.readyState < 3) await untilEvent(next.el, "canplay").catch(() => {});
@@ -363,10 +380,15 @@ async function showMedia(m) {
   }
   layout(m.url, next);
   next.el.hidden = false;
+  const idleUrl = character.states.idle.url;
   for (const [url, e] of elements) {
-    if (url === m.url || e.el.hidden) continue;
+    if (url === m.url || !e.el || e.el.hidden) continue;
     e.el.hidden = true;
     if (e.type === "video") e.el.pause();
+    if (e.releasable && url !== idleUrl) {
+      release(e.el); // frees its decoder; showMedia makes a new one if the state comes back
+      e.el = null;
+    }
   }
 }
 
@@ -375,12 +397,12 @@ async function applyCharacter(c) {
   const token = ++loadToken;
   const media = new Map(Object.values(c.states).map((m) => [m.url, m]));
   const loaded = new Map();
-  await Promise.all(
-    [...media].map(async ([url, m]) => {
-      const entry = await loadMedia(url, m.type, m.kind);
-      if (entry) loaded.set(url, entry);
-    }),
-  );
+  // One at a time: every file is decoded once to measure it, and decoding five videos together is the memory peak.
+  for (const [url, m] of media) {
+    if (token !== loadToken) break;
+    const entry = await loadMedia(url, m.type, m.kind);
+    if (entry) loaded.set(url, entry);
+  }
   if (token !== loadToken || !loaded.has(c.states.idle.url)) {
     // A newer character won, or this one is unusable: keep showing the current one.
     for (const e of loaded.values()) release(e.el);
@@ -390,7 +412,20 @@ async function applyCharacter(c) {
   // A state whose own media failed to decode shows idle, with the state badge.
   const states = {};
   for (const [s, m] of Object.entries(c.states)) states[s] = loaded.has(m.url) ? m : { ...c.states.idle, motion: m.motion, fallback: true };
-  for (const e of loaded.values()) charEl.insertBefore(e.el, badgeEl);
+
+  // Measuring is done for every file (the stage must not jump between states), but a decoded video costs memory for
+  // as long as its element lives: only idle and the state on screen keep one; the others are created when needed.
+  const idleUrl = c.states.idle.url;
+  const nowUrl = (states[latest.overall.state] || states.idle).url;
+  for (const [url, e] of loaded) {
+    e.releasable = e.type === "video";
+    if (e.releasable && url !== idleUrl && url !== nowUrl) {
+      release(e.el);
+      e.el = null;
+    } else {
+      charEl.insertBefore(e.el, badgeEl);
+    }
+  }
 
   const old = elements;
   elements = loaded;
@@ -398,7 +433,7 @@ async function applyCharacter(c) {
   stage = planStage(loaded, c.scale || 1);
   shownUrl = "";
   await render();
-  for (const e of old.values()) release(e.el);
+  for (const e of old.values()) if (e.el) release(e.el);
 }
 
 /** Thumbnail for the picker: first idle frame, trimmed and centered on a 128px square. */

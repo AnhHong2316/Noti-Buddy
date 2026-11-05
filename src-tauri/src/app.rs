@@ -312,6 +312,28 @@ pub fn apply_login_item(_enabled: bool) {}
 
 // ---- start up ----
 
+/// Windows APIs hand back verbatim paths (`\\?\C:\…`); cmd.exe cannot run a hook stored that way, so drop the prefix.
+pub fn plain_path(p: PathBuf) -> PathBuf {
+    let s = p.to_string_lossy().into_owned();
+    match s.strip_prefix(r"\\?\") {
+        Some(rest) if !rest.starts_with(r"UNC\") => PathBuf::from(rest),
+        _ => p,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::plain_path;
+    use std::path::PathBuf;
+
+    #[test]
+    fn verbatim_prefix_is_dropped() {
+        assert_eq!(plain_path(PathBuf::from(r"\\?\C:\Apps\Buddy")), PathBuf::from(r"C:\Apps\Buddy"));
+        assert_eq!(plain_path(PathBuf::from(r"C:\Apps\Buddy")), PathBuf::from(r"C:\Apps\Buddy"));
+        assert_eq!(plain_path(PathBuf::from(r"\\?\UNC\srv\share")), PathBuf::from(r"\\?\UNC\srv\share"));
+    }
+}
+
 fn arg_value(args: &[String], name: &str) -> Option<String> {
     args.iter().find_map(|a| a.strip_prefix(&format!("{name}=")).map(str::to_owned))
 }
@@ -387,7 +409,7 @@ pub fn run() {
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
-            let resources = handle.path().resource_dir().unwrap_or_default();
+            let resources = plain_path(handle.path().resource_dir().unwrap_or_default());
             // From source the characters and hook scripts sit in the repo; installed, next to the exe.
             let (builtin, hook_dir) = if cfg!(debug_assertions) {
                 (PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../characters")), PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../hook")))
