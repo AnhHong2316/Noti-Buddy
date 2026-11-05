@@ -25,7 +25,7 @@ pub const TRAY_ID: &str = "main";
 
 /// Every window of the app must use the same WebView2 arguments: they share one browser process, and a
 /// mismatch makes the second window fail to start. Fewer background features = less memory.
-const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,IsolateOrigins,site-per-process --enable-low-end-device-mode --disable-background-networking --disable-component-update --disable-sync --no-first-run --disable-extensions";
+const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,IsolateOrigins,site-per-process --disable-background-networking --disable-component-update --disable-sync --no-first-run --disable-extensions";
 
 // ---- monitors ----
 
@@ -176,16 +176,39 @@ pub fn toggle_pet(app: &AppHandle) {
     refresh_menus(app);
 }
 
+/// Puts the pet back on top of every other topmost window (taskbar thumbnails and jump lists, other "always on top"
+/// apps). Being topmost is not enough: the newest topmost window wins, so this is repeated while the pet is visible.
+#[cfg(windows)]
+fn raise_pet(win: &WebviewWindow) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE};
+    if let Ok(h) = win.hwnd() {
+        unsafe {
+            let _ = SetWindowPos(HWND(h.0 as _), Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn raise_pet(win: &WebviewWindow) {
+    let _ = win.set_always_on_top(true);
+}
+
 /// Cursor vs. the reported rectangles, every 30 ms while the pet is visible.
 pub fn spawn_hit_test(app: AppHandle) {
     let _ = std::thread::Builder::new().name("hit-test".into()).spawn(move || {
         let mut interactive: Option<bool> = None;
+        let mut tick = 0u32;
         loop {
             std::thread::sleep(Duration::from_millis(30));
             let Some(win) = app.get_webview_window(PET) else { continue };
             if !win.is_visible().unwrap_or(false) {
                 interactive = None; // re-decide when it comes back
                 continue;
+            }
+            tick = tick.wrapping_add(1);
+            if tick % 5 == 0 {
+                raise_pet(&win); // ~every 150 ms
             }
             let hit = app.state::<HitState>();
             let want = if hit.dragging.load(std::sync::atomic::Ordering::SeqCst) {
