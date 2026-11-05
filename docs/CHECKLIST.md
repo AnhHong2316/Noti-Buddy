@@ -2,10 +2,13 @@
 
 Legend: ✅ checked here (test run) · 🟡 compiles and (where logic) unit-tested; needs a real build and a manual check · ⚠️ known difference.
 
-> **Verified so far (GNU toolchain, no MSVC on the machine):** `cargo test --no-default-features` passes 83 tests (80 unit + 3 on a real
-> socket); `cargo check` of the whole crate **including the Tauri layer** is clean (Tauri 2.12.5); the hook scripts pass
-> `node --test` 5/5. **Not done:** no MSVC build, no installer, the app has never been launched, and memory has not
-> been measured. Everything marked 🟡 below is still a manual check on a real build.
+> **Verified (MSVC release build, 2026-11-05):** 84 `cargo test` tests pass (81 unit + 3 on a real socket); `cargo tauri build`
+> produces the NSIS installer; the release exe was run from a copy laid out like an install (scratch data folder, scratch
+> Claude config): window created, server answers `/health`, **hooks already installed by V1 reached V2 unchanged**,
+> sessions and states update, memory measured below; hook scripts pass `node --test` 5/5.
+> **Not done:** the installer itself was not run, no visual comparison with V1, bugs 2 and 3 not reproduced on the
+> affected machine. Running it also found and fixed two packaging bugs (all characters flattened into one folder in the
+> installer; a `\\?\` prefix that would have broken the hook path), so expect more only a real install will show.
 
 ## Protocol and data (must not change)
 
@@ -55,10 +58,15 @@ instead of being clipped. 🟡 compare screenshots side by side (idle, working w
 
 | | V1 | V2 |
 |---|---|---|
-| Processes | _fill in_ | _fill in_ |
-| Total private working set, idle, image character | _fill in_ | _fill in_ |
-| … with video character | _fill in_ | _fill in_ |
-| … with picker open / after closing it | _fill in_ | _fill in_ |
+| Processes | not measured | 7-8 (1 app + 6-7 msedgewebview2) |
+| Total private working set, image character, 3 sessions | not measured | **99.3 MB** |
+| … video character, first build (all 5 videos kept alive) | not measured | 113.5 MB |
+| … video character, only idle + current video alive | not measured | **98.6 MB** steady, ~105 MB briefly while a video is swapped |
+| … with picker open / after closing it | not measured | not measured |
+
+It meets the 100 MB target but with **no margin**: expect it to cross on some machines. Next levers: no GPU process
+(`--disable-gpu`, check the look), fewer decoded frames in the margin scan, lighter characters. V1 was not running, so
+its figure is still to be taken (`scripts/measure-ram.ps1 -Exe "Claude Buddy"`).
 
 Measure with `scripts/measure-ram.ps1` (see `BUILD.md`). Not measured yet.
 
