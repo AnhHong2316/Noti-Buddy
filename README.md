@@ -12,6 +12,24 @@ Version 3.0 is a native Windows app written in Rust (Win32 + tiny-skia), with no
 | Private memory | ~300 MB | ~4 MB |
 | Disk cache | ~8 MB (WebView2) | none besides prepared animations |
 
+## Install
+
+On Windows 10 or 11, open PowerShell (no admin rights needed) and run:
+
+```powershell
+irm https://raw.githubusercontent.com/AnhHong2316/Noti-Buddy/master/setup.ps1 | iex
+```
+
+This downloads the latest release, installs it to `%LOCALAPPDATA%\Claude Buddy`, connects it to Claude Code
+(your `~/.claude/settings.json` is backed up first; other tools' hooks are kept), adds a Start menu shortcut,
+starts it with Windows and starts it now. Run the same line again to update; your settings and characters stay.
+
+Claude Code sessions that were already open before the install start reporting after you restart them.
+
+To uninstall: right-click the character, choose **Thoát**, then delete `%LOCALAPPDATA%\Claude Buddy`, the
+`ClaudeBuddy` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, and the Start menu shortcut.
+Turn off **Kết nối Claude Code** in Settings first to remove its hooks.
+
 ## Features
 
 - **Session status at a glance.** The character reacts to every Claude Code session. A bubble lists the sessions

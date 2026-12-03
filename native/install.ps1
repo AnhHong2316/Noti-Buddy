@@ -2,6 +2,9 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File native\install.ps1 [-NoStart]
 #
+# Works from the repo (after cargo build --release) and from a release zip, where claude-buddy.exe and
+# characters\ sit next to this script.
+#
 # - stops the running Buddy (V2 or native) and the upstream claude-buddy-rs, if running;
 # - keeps a copy of a V2 (Tauri) exe it replaces, in "%LOCALAPPDATA%\Claude Buddy\backup";
 # - installs claude-buddy.exe and the bundled characters to "%LOCALAPPDATA%\Claude Buddy" (same path as V2,
@@ -11,14 +14,19 @@
 # - creates or refreshes the Start menu shortcut, so a new logo shows there too;
 # - starts with Windows when the config says so (launchAtLogin, default on), then starts Buddy.
 param(
-    [string]$Exe = (Join-Path $PSScriptRoot "target\release\claude-buddy.exe"),
+    [string]$Exe = "",
     [switch]$NoStart
 )
 $ErrorActionPreference = "Stop"
 
+# A release zip has the exe and characters next to this script; the repo has them in target\release and ..\characters.
+$packed = Test-Path (Join-Path $PSScriptRoot "claude-buddy.exe")
+if (-not $Exe) {
+    $Exe = if ($packed) { Join-Path $PSScriptRoot "claude-buddy.exe" } else { Join-Path $PSScriptRoot "target\release\claude-buddy.exe" }
+}
 $dest = Join-Path $env:LOCALAPPDATA "Claude Buddy"
 $data = Join-Path $env:APPDATA "claude-buddy"
-$repoChars = Join-Path (Split-Path $PSScriptRoot -Parent) "characters"
+$repoChars = if ($packed) { Join-Path $PSScriptRoot "characters" } else { Join-Path (Split-Path $PSScriptRoot -Parent) "characters" }
 if (-not (Test-Path $Exe)) { throw "Build first: cargo build --release (missing $Exe)" }
 
 Write-Host "1/7 Stopping Buddy..."
