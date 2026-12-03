@@ -49,7 +49,11 @@ if (Test-Path $target) {
 Write-Host "3/7 Installing the exe and the bundled characters..."
 Copy-Item $Exe $target -Force
 if (Test-Path $repoChars) {
-    Copy-Item (Join-Path $repoChars "*") (Join-Path $dest "characters") -Recurse -Force
+    # The folder must exist first: on a fresh install, copying several folders into a missing one fails
+    # ("Container cannot be copied onto existing leaf item").
+    $chars = Join-Path $dest "characters"
+    New-Item -ItemType Directory -Force $chars | Out-Null
+    Copy-Item (Join-Path $repoChars "*") $chars -Recurse -Force
 }
 
 Write-Host "4/7 Pointing Claude Code's hooks at the new exe..."
