@@ -1,0 +1,30 @@
+#pragma code_page(65001)
+
+1 ICON "assets/app.ico"
+1 24 "app.manifest"
+
+1 VERSIONINFO
+FILEVERSION 3,0,0,0
+PRODUCTVERSION 3,0,0,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Anh Hongg"
+      VALUE "FileDescription", "Claude Buddy"
+      VALUE "ProductName", "Claude Buddy"
+      VALUE "FileVersion", "3.0.0"
+      VALUE "ProductVersion", "3.0.0"
+      VALUE "OriginalFilename", "claude-buddy.exe"
+      VALUE "InternalName", "claude-buddy"
+      VALUE "LegalCopyright", "Copyright (c) 2026 Anh Hongg"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
