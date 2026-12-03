@@ -56,6 +56,9 @@ Turn off **Kết nối Claude Code** in Settings first to remove its hooks.
 | `native/assets` | App icon and the pictures behind the character card, one per look |
 | `native/install.ps1` | Installs or updates the app for the current user |
 | `characters/` | Characters bundled with the app (read-only in the app) |
+| `setup.ps1` | One-line install of the latest release (see [Install](#install)) |
+| `.github/workflows/release.yml` | Builds the app and publishes a release zip when a `v*` tag is pushed |
+| `LICENSE` | MIT License |
 
 ## Build and install
 
@@ -117,7 +120,8 @@ Agent Console reports each task as `session_id: "task:<key>"` with `source: "age
 `claude -p` runs that carry the same `label` are merged into that task row. Set `silent: true` to change a state
 without a notification or sound, for example to resync after Buddy restarts.
 
-## Credits
+## License
 
-The native core is based on the open-source claude-buddy app (MIT License); see `native/LICENSE`.
+MIT License. Copyright (c) 2026 Anh Hongg. See [LICENSE](LICENSE).
+
 The song "Jingle Bells" (J. Pierpont, 1857) is in the public domain.

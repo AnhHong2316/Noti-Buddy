@@ -28,6 +28,7 @@ jobs:
           New-Item -ItemType Directory -Force $out | Out-Null
           Copy-Item native/target/release/claude-buddy.exe $out
           Copy-Item native/install.ps1 $out
+          Copy-Item LICENSE $out
           Copy-Item characters "$out/characters" -Recurse
           Compress-Archive -Path "$out/*" -DestinationPath "dist/$name.zip"
 
