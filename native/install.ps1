@@ -95,13 +95,30 @@ if (Test-Path $uninstall) {
 }
 # Start menu shortcut: Windows caches its icon, so a new logo in the exe wouldn't show until the shortcut changes.
 # Re-saving it and refreshing the icon cache picks up the exe's current icon.
-$lnk = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Claude Buddy.lnk"
-$shell = New-Object -ComObject WScript.Shell
-$link = $shell.CreateShortcut($lnk)
-$link.TargetPath = $target
-$link.WorkingDirectory = $dest
-$link.IconLocation = "$target,0"
-$link.Save()
+# WScript.Shell goes through the ANSI code page, so a user name with accents ("NhiĐinh") breaks both the .lnk
+# path and its target. It only makes an empty shortcut in an ASCII temp path; Shell.Application, which is
+# Unicode, then fills in the target and icon. A shortcut that can't be made is not worth failing the install.
+try {
+    $programs = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
+    New-Item -ItemType Directory -Force $programs | Out-Null
+    $lnk = Join-Path $programs "Claude Buddy.lnk"
+    # %TEMP% as given is often the 8.3 (ASCII) form; .NET's GetTempPath() would expand it back to the accents.
+    $ascii = @($env:TEMP, (Join-Path $env:SystemRoot "Temp"), $env:PUBLIC) |
+        Where-Object { $_ -and $_ -match '^[\x20-\x7E]+$' -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+    if (-not $ascii) { throw "no folder without accents to prepare it in" }
+    $blank = Join-Path $ascii ("claude-buddy-" + [guid]::NewGuid().ToString("N") + ".lnk")
+    $w = (New-Object -ComObject WScript.Shell).CreateShortcut($blank)
+    $w.TargetPath = $env:WINDIR
+    $w.Save()
+    Move-Item -LiteralPath $blank -Destination $lnk -Force
+    $link = (New-Object -ComObject Shell.Application).NameSpace($programs).ParseName("Claude Buddy.lnk").GetLink
+    $link.Path = $target
+    $link.WorkingDirectory = $dest
+    $link.SetIconLocation($target, 0)
+    $link.Save()
+} catch {
+    Write-Warning "   Start menu shortcut not created: $($_.Exception.Message)"
+}
 & (Join-Path $env:WINDIR "System32\ie4uinit.exe") -show
 # The taskbar shows the exe's icon from the shell's cache, keyed by path: tell the shell this exe changed
 # (SHCNE_UPDATEITEM), then that icons may have changed (SHCNE_ASSOCCHANGED), so a new logo shows there too.
