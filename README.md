@@ -36,8 +36,8 @@ Turn off **Kết nối Claude Code** in Settings first to remove its hooks.
   that need you, and a red badge counts them (`2 chờ bạn · 1 lỗi`).
 - **Session panel.** Click the character to list the sessions that are running, waiting or failed. Idle sessions
   are left out. Click a row to open its terminal window or, for Agent Console tasks, its dashboard page. Clicking
-  never clears a status: a waiting session stays flagged until you answer it. For a Claude Code session, the ✕ on
-  the hovered row puts the alert away by hand.
+  never clears a status: a waiting session stays flagged until you answer it. The ✕ on the hovered row puts a
+  waiting or failed session away by hand, except an Agent Console task waiting on you (the agent clears it).
 - **Notifications.** Windows notifications and sounds when a session finishes, needs you or fails. Clicking a
   notification opens that session. Nothing pops up during presentations, full-screen apps or Focus Assist.
 - **To-do list.** Right-click the character, then choose **To Do list**, to note what you need to do today. Tick a

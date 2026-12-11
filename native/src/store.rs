@@ -20,9 +20,14 @@ const MIN_WORK_MS_FOR_NOTIFY: u64 = 10_000;
 const AGENT_CONSOLE: &str = "agent-console";
 
 /// Whether a row offers ✕ to put its alert away by hand. Only "needs you" and errors: "done" fades on its
-/// own, and an agent task is cleared by the agent (it knows when the plan was approved), never here.
+/// own, and an agent task waiting on you is cleared by the agent (it knows when the plan was approved).
+/// Errors always can: a failed run, or a task the agent no longer reports, would otherwise stay up.
 pub fn dismissable(s: &Session) -> bool {
-    matches!(s.state, State::Waiting | State::Error) && s.source != AGENT_CONSOLE
+    match s.state {
+        State::Error => true,
+        State::Waiting => !(s.source == AGENT_CONSOLE && s.id.starts_with(TASK_PREFIX)),
+        _ => false,
+    }
 }
 /// The row Agent Console reports for one task: `task:<key>`.
 const TASK_PREFIX: &str = "task:";
@@ -787,7 +792,7 @@ mod tests {
     }
 
     #[test]
-    fn only_waiting_or_failed_non_agent_sessions_can_be_dismissed() {
+    fn waiting_or_failed_sessions_can_be_dismissed_but_not_a_waiting_agent_task() {
         let mut st = Store::default();
         st.apply(&ev("w", "Notification"), 0).unwrap();
         st.apply(&ev("d", "Stop"), 0).unwrap();
@@ -795,6 +800,16 @@ mod tests {
         assert!(dismissable(st.get("w").unwrap()));
         assert!(!dismissable(st.get("d").unwrap()), "done fades by itself");
         assert!(!dismissable(st.get("task:MDP-1").unwrap()), "the agent decides when its task stops waiting");
+
+        // A run of an agent task that failed outside any task row, and a failed task row: both can go.
+        st.apply(&agent_hook("run", "UserPromptSubmit", "MDP-2"), 0).unwrap();
+        st.apply(&agent_hook("run", "SessionEnd", "MDP-2"), 1).unwrap();
+        assert_eq!(st.get("run").unwrap().state, State::Error);
+        assert!(dismissable(st.get("run").unwrap()));
+        assert!(st.acknowledge("run"));
+        assert!(st.get("run").is_none());
+        st.apply(&agent_task("MDP-3", "error"), 0).unwrap();
+        assert!(dismissable(st.get("task:MDP-3").unwrap()));
     }
 
     #[test]
